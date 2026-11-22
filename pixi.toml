@@ -1,0 +1,83 @@
+[workspace]
+name = "pgx-cpic-smk"
+version = "0.1.0"
+description = "Clinical pharmacogenomics from WGS: star-allele calling incl. CYP2D6 structural variants and CPIC/DPWG drug recommendations, validated on CDC GeT-RM."
+channels = ["conda-forge", "bioconda"]
+platforms = ["linux-64", "osx-arm64"]
+
+# ------------------------------------------------------------------------------
+# Default environment: Snakemake orchestration, core HTS utilities & pipeline tools
+# ------------------------------------------------------------------------------
+[dependencies]
+python = ">=3.11,<3.13"
+snakemake = ">=8.14"
+pandas = "*"
+samtools = "*"
+bcftools = "*"
+htslib = "*"
+multiqc = "*"
+graphviz = "*"
+fastp = "*"
+bwa = "*"
+bedtools = "*"
+gatk4 = "*"
+mosdepth = "*"
+
+# ------------------------------------------------------------------------------
+# Feature: Runtime for PharmCAT jar + VCF preprocessor (downloaded into tools/)
+# ------------------------------------------------------------------------------
+[feature.pharmcat.dependencies]
+openjdk = ">=17"
+python = ">=3.11,<3.13"
+bcftools = "*"
+htslib = "*"
+
+# ------------------------------------------------------------------------------
+# Feature: Runtime deps for Cyrius CYP2D6 caller (cloned from GitHub into tools/)
+# ------------------------------------------------------------------------------
+[feature.cyrius.dependencies]
+python = ">=3.11,<3.13"
+pysam = "*"
+numpy = "*"
+scipy = "*"
+statsmodels = "*"
+
+# ------------------------------------------------------------------------------
+# Feature: Aldy star-allele caller (PyPI)
+# ------------------------------------------------------------------------------
+[feature.aldy.dependencies]
+python = ">=3.11,<3.13"
+
+[feature.aldy.pypi-dependencies]
+aldy = "*"
+
+# ------------------------------------------------------------------------------
+# Feature: Quarto + R reporting
+# ------------------------------------------------------------------------------
+[feature.report.dependencies]
+quarto = "*"
+r-base = ">=4.3"
+r-knitr = "*"
+r-rmarkdown = "*"
+r-ggplot2 = "*"
+r-dplyr = "*"
+
+# ------------------------------------------------------------------------------
+# Environment definitions
+# ------------------------------------------------------------------------------
+[environments]
+default = { solve-group = "default" }
+pharmcat = { features = ["pharmcat"], no-default-feature = true }
+cyrius = { features = ["cyrius"], no-default-feature = true }
+aldy = { features = ["aldy"], no-default-feature = true }
+report = { features = ["report"], no-default-feature = true }
+
+# ------------------------------------------------------------------------------
+# Task shortcuts
+# ------------------------------------------------------------------------------
+[tasks]
+dry-run = "snakemake --configfile config/config_test.yaml --cores 8 -n"
+test = "snakemake --configfile config/config_test.yaml --cores 8 --printshellcmds"
+run-full = "snakemake --configfile config/config.yaml --cores 16 --printshellcmds"
+dag = "snakemake --configfile config/config_test.yaml --dag | dot -Tpng > docs/pipeline_dag.png"
+lint = "snakemake --lint"
